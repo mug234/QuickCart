@@ -1,0 +1,64 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual Environment
+.venv/
+venv/
+ENV/
+
+# Database (local SQLite files)
+database/*.db
+
+# IDE and Editor Settings
+.vscode/
+.idea/
+*.swp
+*.swo
+*.sublime-project
+*.sublime-workspace
+*.code-workspace
+
+# OS Generated Files
+Thumbs.db
+Desktop.ini
+.DS_Store
+ehthumbs.db
+Icon?
+
+# Logs
+*.log
+
+# Temporary and Cache Files
+*.tmp
+*.bak
+*.cache
+.pytest_cache/
+htmlcov/
+
+# Node (if Tailwind is built locally)
+node_modules/
+package-lock.json
+
+# Environment Variables
+.env
+.flaskenv

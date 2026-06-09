@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Categories - Quick Cart Admin{% endblock %}
+
+{% block content %}
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Page Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-8">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-900">Manage Categories</h1>
+            <p class="text-sm text-gray-500 mt-1">Add, edit, and remove product categories</p>
+        </div>
+        <button onclick="document.getElementById('add-category-modal').classList.remove('hidden')"
+                class="mt-4 sm:mt-0 inline-flex items-center space-x-2 bg-primary-600 text-white px-5 py-2.5 rounded-lg text-sm font-medium hover:bg-primary-700 transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+            </svg>
+            <span>Add Category</span>
+        </button>
+    </div>
+
+    <!-- Categories Table -->
+    <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+                <thead class="bg-gray-50 border-b border-gray-200">
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase">ID</th>
+                        <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Icon</th>
+                        <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Name</th>
+                        <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Description</th>
+                        <th class="px-6 py-3 text-right text-xs font-semibold text-gray-500 uppercase">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                    {% if categories %}
+                    {% for cat in categories %}
+                    <tr class="hover:bg-gray-50 transition-colors">
+                        <td class="px-6 py-4 text-gray-500 font-medium">{{ cat.id }}</td>
+                        <td class="px-6 py-4 text-2xl">{{ cat.icon or '📦' }}</td>
+                        <td class="px-6 py-4 font-medium text-gray-900">{{ cat.name }}</td>
+                        <td class="px-6 py-4 text-gray-500 max-w-xs truncate">{{ cat.description or '-' }}</td>
+                        <td class="px-6 py-4 text-right space-x-2">
+                            <button onclick="openEditModal({{ cat.id }}, '{{ cat.name }}', '{{ cat.description or '' }}', '{{ cat.icon or '📦' }}')"
+                                    class="text-blue-600 hover:text-blue-800 text-sm font-medium">Edit</button>
+                            <a href="{{ url_for('admin_category_delete', id=cat.id) }}"
+                               onclick="return confirm('Delete category \'{{ cat.name }}\'?')"
+                               class="text-red-600 hover:text-red-800 text-sm font-medium">Delete</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    {% else %}
+                    <tr>
+                        <td colspan="5" class="px-6 py-12 text-center text-gray-400">No categories found. Add your first category above.</td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<!-- Add Category Modal -->
+<div id="add-category-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40">
+    <div class="bg-white rounded-xl shadow-lg w-full max-w-md mx-4 p-6">
+        <div class="flex items-center justify-between mb-5">
+            <h2 class="text-lg font-semibold text-gray-900">Add New Category</h2>
+            <button onclick="document.getElementById('add-category-modal').classList.add('hidden')" class="text-gray-400 hover:text-gray-600">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+        <form method="POST" action="{{ url_for('admin_category_add') }}" class="space-y-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Category Name *</label>
+                <input type="text" name="name" required class="w-full px-4 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-primary-500 focus:border-transparent" placeholder="e.g., Fruits & Vegetables">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Icon (Emoji)</label>
+                <input type="text" name="icon" class="w-full px-4 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-primary-500 focus:border-transparent" placeholder="e.g., 🥬" maxlength="5">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Description</label>
+                <textarea name="description" rows="3" class="w-full px-4 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-primary-500 focus:border-transparent" placeholder="Brief description of this category"></textarea>
+            </div>
+            <div class="flex justify-end space-x-3 pt-2">
+                <button type="button" onclick="document.getElementById('add-category-modal').classList.add('hidden')" class="px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50">Cancel</button>
+                <button type="submit" class="px-5 py-2 bg-primary-600 text-white rounded-lg text-sm font-medium hover:bg-primary-700">Add Category</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Edit Category Modal -->
+<div id="edit-category-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40">
+    <div class="bg-white rounded-xl shadow-lg w-full max-w-md mx-4 p-6">
+        <div class="flex items-center justify-between mb-5">
+            <h2 class="text-lg font-semibold text-gray-900">Edit Category</h2>
+            <button onclick="document.getElementById('edit-category-modal').classList.add('hidden')" class="text-gray-400 hover:text-gray-600">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+        <form method="POST" id="edit-category-form" class="space-y-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Category Name *</label>
+                <input type="text" name="name" id="edit-cat-name" required class="w-full px-4 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-primary-500 focus:border-transparent">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Icon (Emoji)</label>
+                <input type="text" name="icon" id="edit-cat-icon" class="w-full px-4 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-primary-500 focus:border-transparent" maxlength="5">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Description</label>
+                <textarea name="description" id="edit-cat-desc" rows="3" class="w-full px-4 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-primary-500 focus:border-transparent"></textarea>
+            </div>
+            <div class="flex justify-end space-x-3 pt-2">
+                <button type="button" onclick="document.getElementById('edit-category-modal').classList.add('hidden')" class="px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50">Cancel</button>
+                <button type="submit" class="px-5 py-2 bg-primary-600 text-white rounded-lg text-sm font-medium hover:bg-primary-700">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function openEditModal(id, name, desc, icon) {
+    document.getElementById('edit-cat-name').value = name;
+    document.getElementById('edit-cat-desc').value = desc;
+    document.getElementById('edit-cat-icon').value = icon;
+    document.getElementById('edit-category-form').action = '/admin/categories/edit/' + id;
+    document.getElementById('edit-category-modal').classList.remove('hidden');
+}
+</script>
+{% endblock %}
